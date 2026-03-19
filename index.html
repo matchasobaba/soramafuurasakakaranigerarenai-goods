@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>そらまふうらさかから逃げられない！グッズ計算表</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Yu Gothic", sans-serif; margin: 0; padding-bottom: 140px; background: #fdf6fb; color: #333; }
+        header { background: #333; color: white; text-align: center; padding: 15px; font-weight: bold; font-size: 1.1em; }
+        
+        .disclaimer-area { background: #fff; padding: 15px; text-align: center; border-bottom: 1px solid #eee; line-height: 1.6; }
+        .disclaimer-text { font-size: 11px; color: #e50012; font-weight: bold; margin-bottom: 8px; }
+        .official-link-text { font-size: 13px; color: #333; }
+        .official-link-text a { color: #800080; text-decoration: none; font-weight: bold; }
+        
+        .tab-menu { display: flex; justify-content: space-around; background: white; position: sticky; top: 0; padding: 10px 5px; border-bottom: 1px solid #ddd; z-index: 10; overflow-x: auto; }
+        .tab-btn { border: none; padding: 8px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s; white-space: nowrap; margin: 0 2px; color: #000; }
+        
+        .btn-all { background: #e0e0e0; color: #000; }
+        .btn-all.active { background: #757575 !important; color: #fff !important; }
+        .tab-btn.active { color: #fff !important; transform: scale(1.05); }
+        .btn-sora { background: #f0f8ff; } .btn-sora.active { background: #5bb2dd !important; }
+        .btn-mafu { background: #fff0f5; } .btn-mafu.active { background: #ffc0cb !important; }
+        .btn-ura { background: #f0fff0; } .btn-ura.active { background: #81c241 !important; }
+        .btn-saka { background: #fff5f5; } .btn-saka.active { background: #e50012 !important; }
+
+        .item-list { padding: 10px; }
+        .item-card { background: white; margin-bottom: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .hidden { display: none; }
+        .item-info { font-size: 14px; line-height: 1.4; flex: 1; }
+        .item-price { font-size: 12px; color: #666; }
+        .controls { display: flex; align-items: center; gap: 12px; }
+        .count-btn { width: 38px; height: 38px; border-radius: 50%; border: none; color: white; font-size: 20px; font-weight: bold; cursor: pointer; background: #444; }
+        .count-num { min-width: 20px; text-align: center; font-weight: bold; font-size: 18px; }
+        
+        #cart-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 100; }
+        .modal-content { background: white; margin: 10% auto; width: 90%; max-height: 80%; overflow-y: auto; border-radius: 15px; padding: 20px; position: relative; }
+        
+        /* 選択中リストの見出しエリア */
+        .cart-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 15px; sticky; top: 0; background: white; z-index: 101; }
+        .cart-title { font-size: 16px; font-weight: bold; margin: 0; }
+        .cart-total-top { font-size: 18px; font-weight: bold; color: #e50012; margin-right: 10px; }
+        .close-btn { font-size: 28px; cursor: pointer; line-height: 1; }
+
+        .cart-item { border-bottom: 1px solid #eee; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; }
+        .cart-item-total { font-weight: bold; color: #333; margin-left: 10px; border-left: 2px solid #ddd; padding-left: 10px; font-size: 13px; }
+
+        .footer { position: fixed; bottom: 0; width: 100%; background: #222; color: white; padding: 15px 0; z-index: 20; display: flex; flex-direction: column; align-items: center; }
+        .footer-main { display: flex; align-items: center; gap: 20px; font-size: 22px; font-weight: bold; }
+        .cart-toggle { background: #fff; color: #222; border: none; padding: 5px 15px; border-radius: 15px; font-size: 14px; cursor: pointer; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>そらまふうらさかから逃げられない！<br>グッズ計算表</header>
+
+<div class="disclaimer-area">
+    <div class="disclaimer-text">
+        このページはいちオタクが自分のグッズ計算を楽にするために勝手に作成したものです。<br>
+        公式様とは一切関係ありません。
+    </div>
+    <div class="official-link-text">
+        グッズ画像や詳細は公式サイトへ<br>
+        <a href="https://smus.jp/goods26vd/" target="_blank">▶︎ 公式グッズページはこちら</a>
+    </div>
+</div>
+
+<div class="tab-menu" id="tabMenu">
+    <button class="tab-btn active btn-all" onclick="filterItems('all', this)">すべて</button>
+    <button class="tab-btn btn-sora" onclick="filterItems('sora', this)">そらる</button>
+    <button class="tab-btn btn-mafu" onclick="filterItems('mafu', this)">まふまふ</button>
+    <button class="tab-btn btn-ura"  onclick="filterItems('ura', this)">うらたぬき</button>
+    <button class="tab-btn btn-saka" onclick="filterItems('saka', this)">あほの坂田。</button>
+</div>
+
+<div class="item-list" id="list"></div>
+
+<div id="cart-modal">
+    <div class="modal-content">
+        <div class="cart-header">
+            <h3 class="cart-title">🛒 選択中</h3>
+            <div style="display: flex; align-items: center;">
+                <span class="cart-total-top">¥<span id="cart-total-val">0</span></span>
+                <span class="close-btn" onclick="toggleCart()">&times;</span>
+            </div>
+        </div>
+        <div id="cart-list"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <div class="footer-main">合計: ¥<span id="total">0</span></div>
+    <button class="cart-toggle" onclick="toggleCart()">選択中リストを見る</button>
+</div>
+
+<script>
+    const goodsData = [
+        { name: "アームカバー付き Tシャツ", price: 4500, type: "common" },
+        { name: "メルへライト", price: 4500, type: "common" },
+        { name: "缶バッジくじ", price: 400, type: "common" },
+        { name: "病みマフラータオル", price: 1700, hasMember: true },
+        { name: "アクリルスタンド", price: 1800, hasMember: true },
+        { name: "アクリルキーホルダー", price: 800, hasMember: true },
+        { name: "いつでもいっしょぬいぐるみ", price: 3000, hasMember: true },
+        { name: "限界タトゥシール", price: 600, hasMember: true },
+        { name: "おくすりの時間キーホルダー", price: 900, hasMember: true },
+        { name: "界隈ヘアクリップ", price: 1200, hasMember: true },
+        { name: "束縛チョーカー", price: 2500, hasMember: true },
+        { name: "暗ピンピアス", price: 3000, hasMember: true }
+    ];
+
+    const members = [
+        { id: "sora", name: "そらる", color: "#5bb2dd" },
+        { id: "mafu", name: "まふまふ", color: "#ffc0cb" },
+        { id: "ura",  name: "うらたぬき", color: "#81c241" },
+        { id: "saka", name: "あほの坂田。", color: "#e50012" }
+    ];
+
+    const setPrice = 15500;
+    let items = [];
+    let total = 0;
+
+    // 共通
+    goodsData.filter(g => g.type === "common").forEach(g => {
+        items.push({ id: 'com_'+Math.random().toString(36).substr(2, 9), name: g.name, price: g.price, cat: "common", count: 0 });
+    });
+
+    // メンバー別
+    members.forEach(m => {
+        items.push({ id: 'set_'+m.id, name: `${m.name}セット`, price: setPrice, cat: m.id, color: m.color, count: 0 });
+        goodsData.filter(g => g.hasMember).forEach(g => {
+            items.push({ id: 'ind_'+Math.random().toString(36).substr(2, 9), name: `${g.name} [${m.name}]`, price: g.price, cat: m.id, color: m.color, count: 0 });
+        });
+    });
+
+    const listContainer = document.getElementById('list');
+
+    function render() {
+        listContainer.innerHTML = "";
+        items.forEach(item => {
+            const div = document.createElement('div');
+            div.className = `item-card item-${item.cat}`;
+            div.innerHTML = `
+                <div class="item-info">
+                    <b style="color:${item.color || '#333'}">${item.name}</b><br>
+                    <span class="item-price">¥${item.price.toLocaleString()}</span>
+                </div>
+                <div class="controls">
+                    <button class="count-btn" onclick="updateCount('${item.id}', -1)">-</button>
+                    <span class="count-num" id="ui-${item.id}">${item.count}</span>
+                    <button class="count-btn" onclick="updateCount('${item.id}', 1)">+</button>
+                </div>
+            `;
+            listContainer.appendChild(div);
+        });
+        filterItems('all', document.querySelector('.btn-all'));
+    }
+
+    function updateCount(id, amt) {
+        const item = items.find(i => i.id === id);
+        if (item.count + amt < 0) return;
+        item.count += amt;
+        total += (amt * item.price);
+        
+        document.querySelectorAll(`#ui-${id}`).forEach(el => el.innerText = item.count);
+        document.getElementById('total').innerText = total.toLocaleString();
+        document.getElementById('cart-total-val').innerText = total.toLocaleString(); // カート内合計も更新
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const cartContainer = document.getElementById('cart-list');
+        cartContainer.innerHTML = "";
+        const selected = items.filter(i => i.count > 0);
+        
+        if (selected.length === 0) {
+            cartContainer.innerHTML = "<p style='text-align:center;color:#999;'>選択中のアイテムはありません</p>";
+            return;
+        }
+
+        selected.forEach(item => {
+            const itemSum = item.price * item.count;
+            const div = document.createElement('div');
+            div.className = "cart-item";
+            div.innerHTML = `
+                <div style="flex:1;">
+                    <b style="color:${item.color || '#333'}">${item.name}</b><br>
+                    <small>¥${item.price.toLocaleString()} × ${item.count}</small>
+                </div>
+                <div class="cart-item-total">¥${itemSum.toLocaleString()}</div>
+                <div class="controls" style="margin-left:15px;">
+                    <button class="count-btn" onclick="updateCount('${item.id}', -1)" style="width:30px;height:30px;font-size:16px;">-</button>
+                    <button class="count-btn" onclick="updateCount('${item.id}', 1)" style="width:30px;height:30px;font-size:16px;">+</button>
+                </div>
+            `;
+            cartContainer.appendChild(div);
+        });
+    }
+
+    function toggleCart() {
+        const m = document.getElementById('cart-modal');
+        m.style.display = (m.style.display === "block") ? "none" : "block";
+    }
+
+    function filterItems(cat, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        document.querySelectorAll('.item-card').forEach(card => {
+            if (cat === 'all') {
+                if (card.querySelector('b').innerText.includes('セット')) {
+                    card.classList.add('hidden');
+                } else {
+                    card.classList.remove('hidden');
+                }
+            } else {
+                if (card.classList.contains(`item-${cat}`)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            }
+        });
+        window.scrollTo(0,0);
+    }
+
+    render();
+</script>
+
+</body>
+</html>
